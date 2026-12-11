@@ -1,31 +1,34 @@
+/// @file
+/// @brief Project and task types.
+
 #pragma once
 
 #include <cstddef>
 #include <string>
 #include <vector>
 
-// The two types of student project.
+/// @brief The two types of student project.
 enum class ProjectType { Individual, Team };
-// The possible states of a task.
+/// @brief The possible states of a task.
 enum class TaskStatus { Todo, InProgress, Done };
 
-// A task in a student project.
+/// @brief A task in a student project.
 struct Task {
-    // The task title.
+    /// @brief The task title.
     std::string title;
-    // The member assigned to the task. This can be empty.
+    /// @brief The member assigned to the task. This can be empty.
     std::string assignee;
-    // The current state of the task.
+    /// @brief The current state of the task.
     TaskStatus status = TaskStatus::Todo;
 };
 
-// The base class for student projects.
+/// @brief The base class for student projects.
 class Project {
 public:
     explicit Project(const std::string& title);
-    // Let the correct project type be destroyed through a Project pointer.
+    /// @brief Let the correct project type be destroyed through a Project pointer.
     virtual ~Project() = default;
-    // Return the type of this project.
+    /// @brief Return the type of this project.
     virtual ProjectType type() const = 0;
 
     const std::string& title() const;
@@ -42,7 +45,7 @@ public:
     std::size_t completedTasks() const;
 
 protected:
-    // Check if the project is full.
+    /// @brief Check if the project is full.
     virtual bool memberLimitReached() const = 0;
 
 private:
@@ -53,7 +56,7 @@ private:
     std::vector<Task> tasks_;
 };
 
-// A project for one member.
+/// @brief A project for one member.
 class IndividualProject final : public Project {
 public:
     using Project::Project;
@@ -63,7 +66,7 @@ protected:
     bool memberLimitReached() const override;
 };
 
-// A project that can have several members.
+/// @brief A project that can have several members.
 class TeamProject final : public Project {
 public:
     using Project::Project;

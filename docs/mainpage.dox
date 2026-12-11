@@ -1,0 +1,36 @@
+/**
+@mainpage Student Project Management System
+
+This Windows app keeps a list of student projects, team members, and tasks.
+A task can be assigned to a member and marked as done.
+
+## Main types
+
+| Type | What it does |
+| --- | --- |
+| @ref Project | Stores the title, members, and tasks shared by both project types. |
+| @ref IndividualProject | Allows one member. |
+| @ref TeamProject | Allows several members. |
+| @ref Task | Stores a task title, an optional assignee, and a status. |
+
+See the <a href="annotated.html">class list</a> for the full reference and the
+<a href="hierarchy.html">class hierarchy</a> for the inheritance tree.
+The @ref Project class page includes a diagram and a table of its methods.
+
+## Design pattern
+
+@ref Project::addMember "Project::addMember()" uses the **Template Method**
+pattern. The base class checks the name and then asks
+@ref Project::memberLimitReached "memberLimitReached()" whether the project
+has room. Each derived class provides its own answer.
+
+## Files
+
+| File | What it does |
+| --- | --- |
+| @ref project.h | Declares the project and task types. |
+| @ref project.cpp | Implements the project rules. |
+| @ref storage.h | Declares the functions for loading and saving projects. |
+| @ref storage.cpp | Reads and writes the project data file. |
+| @ref main.cpp | Builds the Windows interface and handles user actions. |
+*/

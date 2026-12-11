@@ -1,3 +1,6 @@
+/// @file
+/// @brief Windows interface and program entry point.
+
 #define NOMINMAX
 #include <windows.h>
 
@@ -18,7 +21,7 @@ enum ControlId {
     AddMember, RemoveMember, AddTask, UpdateTask, DeleteTask, Save
 };
 
-// Change UTF-8 text to the format used by Windows controls.
+/// @brief Change UTF-8 text to the format used by Windows controls.
 std::wstring toWide(const std::string& text) {
     if (text.empty()) {
         return {};
@@ -33,7 +36,7 @@ std::wstring toWide(const std::string& text) {
     return result;
 }
 
-// Change text from Windows controls to UTF-8.
+/// @brief Change text from Windows controls to UTF-8.
 std::string toUtf8(const std::wstring& text) {
     if (text.empty()) {
         return {};
@@ -50,7 +53,7 @@ std::string toUtf8(const std::wstring& text) {
     return result;
 }
 
-// Show the error message in a dialog.
+/// @brief Show the error message in a dialog.
 void showError(HWND window, const std::exception& error) {
     std::wstring message;
     try {
@@ -61,7 +64,7 @@ void showError(HWND window, const std::exception& error) {
     MessageBoxW(window, message.c_str(), windowTitle, MB_OK | MB_ICONERROR);
 }
 
-// Find the data file next to the program.
+/// @brief Find the data file next to the program.
 std::filesystem::path projectFile() {
     wchar_t path[MAX_PATH];
     DWORD length = GetModuleFileNameW(nullptr, path, MAX_PATH);
@@ -71,10 +74,10 @@ std::filesystem::path projectFile() {
     return std::filesystem::path(path).parent_path() / "projects.txt";
 }
 
-// Keeps two windows from editing the same project file.
+/// @brief Keeps two windows from editing the same project file.
 class ProjectFileLock {
 public:
-    // Lock the data file for this window.
+    /// @brief Lock the data file for this window.
     explicit ProjectFileLock(std::filesystem::path file) {
         file += L".lock";
         // One window can edit this project file at a time.
@@ -85,12 +88,12 @@ public:
         }
     }
 
-    // Release the lock when this window closes.
+    /// @brief Release the lock when this window closes.
     ~ProjectFileLock() {
         CloseHandle(handle_);
     }
 
-    // Stop the lock from being copied to a new object.
+    /// @brief Stop the lock from being copied to a new object.
     ProjectFileLock(const ProjectFileLock&) = delete;
     // Stop one lock from being copied over another.
     ProjectFileLock& operator=(const ProjectFileLock&) = delete;
@@ -99,14 +102,14 @@ private:
     HANDLE handle_;
 };
 
-// Runs the main window and handles user actions.
+/// @brief Runs the main window and handles user actions.
 class App {
 public:
-    // Lock the data file and load the saved projects.
+    /// @brief Lock the data file and load the saved projects.
     explicit App(std::filesystem::path file)
         : file_(std::move(file)), fileLock_(file_), projects_(loadProjects(file_)) {}
 
-    // Open the main window and wait for Windows messages.
+    /// @brief Open the main window and wait for Windows messages.
     int run(HINSTANCE instance, int show) {
         WNDCLASSW window{};
         window.lpfnWndProc = windowProc;
@@ -140,7 +143,7 @@ public:
     }
 
 private:
-    // Send Windows messages to the right part of the app.
+    /// @brief Send Windows messages to the right part of the app.
     static LRESULT CALLBACK windowProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam) {
         if (message == WM_NCCREATE) {
             auto* details = reinterpret_cast<CREATESTRUCTW*>(lParam);
@@ -176,22 +179,22 @@ private:
         return DefWindowProcW(window, message, wParam, lParam);
     }
 
-    // Find a control by its ID.
+    /// @brief Find a control by its ID.
     HWND control(int id) const {
         return GetDlgItem(window_, id);
     }
 
-    // Send a Windows message to a control.
+    /// @brief Send a Windows message to a control.
     LRESULT send(int id, UINT message, WPARAM wParam = 0, LPARAM lParam = 0) const {
         return SendMessageW(control(id), message, wParam, lParam);
     }
 
-    // Add a line of text to a list or drop-down box.
+    /// @brief Add a line of text to a list or drop-down box.
     void addItem(int id, UINT message, const std::wstring& text) {
         send(id, message, 0, reinterpret_cast<LPARAM>(text.c_str()));
     }
 
-    // Read text from an input box as UTF-8.
+    /// @brief Read text from an input box as UTF-8.
     std::string input(int id) const {
         const int length = GetWindowTextLengthW(control(id));
         std::wstring text(length + 1, L'\0');
@@ -200,7 +203,7 @@ private:
         return toUtf8(text);
     }
 
-    // Create a control and set its font.
+    /// @brief Create a control and set its font.
     HWND createControl(const wchar_t* kind, const wchar_t* text, DWORD style, int id,
                        int x, int y, int width, int height) {
         HWND handle = CreateWindowW(kind, text, WS_CHILD | WS_VISIBLE | style, x, y, width, height,
@@ -213,7 +216,7 @@ private:
         return handle;
     }
 
-    // Add all the lists, input boxes, and buttons to the window.
+    /// @brief Add all the lists, input boxes, and buttons to the window.
     void createControls() {
         constexpr DWORD list = WS_TABSTOP | WS_BORDER | WS_VSCROLL | LBS_NOTIFY | LBS_NOINTEGRALHEIGHT;
         constexpr DWORD edit = WS_TABSTOP | WS_BORDER | ES_AUTOHSCROLL;
@@ -258,18 +261,18 @@ private:
         createControl(L"BUTTON", L"Save", WS_TABSTOP, Save, 668, 438, 120, 32);
     }
 
-    // Return the selected row number, or -1 if no row is selected.
+    /// @brief Return the selected row number, or -1 if no row is selected.
     int selection(int id) const {
         return static_cast<int>(send(id, LB_GETCURSEL));
     }
 
-    // Get the project selected in the list.
+    /// @brief Get the project selected in the list.
     Project* selectedProject() const {
         const int index = selection(Projects);
         return index < 0 ? nullptr : projects_.at(index).get();
     }
 
-    // Fill the project list and select the given row.
+    /// @brief Fill the project list and select the given row.
     void showProjects(int selected) {
         send(Projects, LB_RESETCONTENT);
         for (const auto& project : projects_) {
@@ -280,7 +283,7 @@ private:
         showProject();
     }
 
-    // Show the title, members, and tasks of the selected project.
+    /// @brief Show the title, members, and tasks of the selected project.
     void showProject() {
         Project* project = selectedProject();
         SetWindowTextW(control(ProjectTitle), project ? toWide(project->title()).c_str() : L"");
@@ -297,7 +300,7 @@ private:
         showTasks(-1);
     }
 
-    // Fill the task list and show the selected task.
+    /// @brief Fill the task list and show the selected task.
     void showTasks(int selected) {
         send(Tasks, LB_RESETCONTENT);
         Project* project = selectedProject();
@@ -315,7 +318,7 @@ private:
         refreshButtons();
     }
 
-    // Put the selected task in the input boxes.
+    /// @brief Put the selected task in the input boxes.
     void showTask() {
         Project* project = selectedProject();
         const int index = selection(Tasks);
@@ -337,7 +340,7 @@ private:
         send(Status, CB_SETCURSEL, static_cast<int>(task.status));
     }
 
-    // Read a task from the title, assignee, and status controls.
+    /// @brief Read a task from the title, assignee, and status controls.
     Task taskFromControls(const Project& project) const {
         const auto member = send(Assignee, CB_GETCURSEL);
         const auto status = send(Status, CB_GETCURSEL);
@@ -345,7 +348,7 @@ private:
         return {input(TaskTitle), assignee, static_cast<TaskStatus>(status)};
     }
 
-    // Update the buttons, task count, and unsaved changes message.
+    /// @brief Update the buttons, task count, and unsaved changes message.
     void refreshButtons() {
         Project* project = selectedProject();
         for (int id : {RenameProject, DeleteProject, MemberName, AddMember,
@@ -367,7 +370,7 @@ private:
         SetWindowTextW(progress_, text.c_str());
     }
 
-    // Handle a list selection or a button click.
+    /// @brief Handle a list selection or a button click.
     void handleCommand(int id, int notification) {
         if (notification == LBN_SELCHANGE) {
             if (id == Projects) {
@@ -398,7 +401,7 @@ private:
         }
     }
 
-    // Make the requested change to the selected project.
+    /// @brief Make the requested change to the selected project.
     void editProject(Project& project, int projectIndex, int id) {
         const int taskIndex = selection(Tasks);
         const int memberIndex = selection(Members);
@@ -450,14 +453,14 @@ private:
         }
     }
 
-    // Save all projects and clear the unsaved changes message.
+    /// @brief Save all projects and clear the unsaved changes message.
     void save() {
         saveProjects(file_, projects_);
         dirty_ = false;
         refreshButtons();
     }
 
-    // Ask about unsaved changes before closing the window.
+    /// @brief Ask about unsaved changes before closing the window.
     void close() {
         if (dirty_) {
             const int answer = MessageBoxW(window_, L"Save your changes before closing?", windowTitle,
@@ -480,7 +483,7 @@ private:
 };
 }
 
-// Start the app and show an error if it cannot open.
+/// @brief Start the app and show an error if it cannot open.
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     try {
         App app(projectFile());

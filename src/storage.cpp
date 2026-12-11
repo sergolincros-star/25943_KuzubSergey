@@ -1,3 +1,6 @@
+/// @file
+/// @brief Reading and writing the project data file.
+
 #include "storage.h"
 
 #include <fstream>
@@ -6,7 +9,7 @@
 #include <stdexcept>
 
 namespace {
-// Check for extra data after the last value on the line.
+/// @brief Check for extra data after the last value on the line.
 void requireEnd(std::istringstream& row) {
     row >> std::ws;
     if (!row.eof()) {
@@ -14,7 +17,7 @@ void requireEnd(std::istringstream& row) {
     }
 }
 
-// Read text between double quotes.
+/// @brief Read text between double quotes.
 std::string readText(std::istringstream& row) {
     row >> std::ws;
     std::string text;
@@ -24,7 +27,7 @@ std::string readText(std::istringstream& row) {
     return text;
 }
 
-// Read one line and handle Windows line endings.
+/// @brief Read one line and handle Windows line endings.
 bool readLine(std::istream& input, std::string& line) {
     if (!std::getline(input, line)) {
         return false;
@@ -36,7 +39,7 @@ bool readLine(std::istream& input, std::string& line) {
 }
 }
 
-// Read the projects, members, and tasks from a file.
+/// @brief Read the projects, members, and tasks from a file.
 ProjectList loadProjects(const std::filesystem::path& file) {
     if (!std::filesystem::exists(file)) {
         return {};
@@ -91,7 +94,7 @@ ProjectList loadProjects(const std::filesystem::path& file) {
     return projects;
 }
 
-// Write the projects to a temporary file, then replace the old file.
+/// @brief Write the projects to a temporary file, then replace the old file.
 void saveProjects(const std::filesystem::path& file, const ProjectList& projects) {
     auto temporary = file;
     temporary += ".tmp";
