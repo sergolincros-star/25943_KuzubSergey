@@ -1,0 +1,17 @@
+Student Project Management System - automated test coverage
+
+Compiler: GCC 16.2.0 (MinGW-w64). Tool: gcov.
+Run: 10 test cases passed in the project_tests executable.
+Scope: project model and file storage implementation.
+
+src/project.cpp
+Lines executed:100.00% of 67
+Branches executed:100.00% of 46
+Taken at least once:78.26% of 46
+
+src/storage.cpp
+Lines executed:100.00% of 82
+Branches executed:98.28% of 232
+Taken at least once:63.36% of 232
+
+The Windows GUI was checked separately and is outside this coverage scope.
