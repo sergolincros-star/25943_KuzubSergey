@@ -1,2 +1,5 @@
 /build*/
+!/build-docs/
+/build-docs/*
+!/build-docs/html/
 /projects.txt*
