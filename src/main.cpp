@@ -74,6 +74,14 @@ std::filesystem::path projectFile() {
     return std::filesystem::path(path).parent_path() / "projects.txt";
 }
 
+/// @brief Use the sample when there is no saved project file.
+ProjectList loadInitialProjects(const std::filesystem::path& file) {
+    if (std::filesystem::exists(file)) {
+        return loadProjects(file);
+    }
+    return loadProjects(file.parent_path() / "default-projects.txt");
+}
+
 /// @brief Keeps two windows from editing the same project file.
 class ProjectFileLock {
 public:
@@ -107,7 +115,7 @@ class App {
 public:
     /// @brief Lock the data file and load the saved projects.
     explicit App(std::filesystem::path file)
-        : file_(std::move(file)), fileLock_(file_), projects_(loadProjects(file_)) {}
+        : file_(std::move(file)), fileLock_(file_), projects_(loadInitialProjects(file_)) {}
 
     /// @brief Open the main window and wait for Windows messages.
     int run(HINSTANCE instance, int show) {

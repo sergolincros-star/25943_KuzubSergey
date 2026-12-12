@@ -12,6 +12,13 @@ if(WIN32)
     add_executable(student_projects WIN32 src/main.cpp)
     target_compile_definitions(student_projects PRIVATE UNICODE _UNICODE)
     target_link_libraries(student_projects PRIVATE project_core user32 gdi32)
+    add_custom_target(copy_default_projects
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/projects.txt"
+            "$<TARGET_FILE_DIR:student_projects>/default-projects.txt"
+        VERBATIM
+    )
+    add_dependencies(student_projects copy_default_projects)
     if(MINGW)
         target_link_options(student_projects PRIVATE -municode)
     endif()
