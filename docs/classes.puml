@@ -1,0 +1,44 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 18
+skinparam classBackgroundColor #EDF6F6
+skinparam classBorderColor #122D49
+skinparam ArrowColor #122D49
+skinparam dpi 150
+skinparam nodesep 120
+hide circle
+class App {
+  - projects_ : ProjectList
+}
+abstract class Project {
+  - title_ : string
+  - members_ : vector<string>
+  - tasks_ : vector<Task>
+  + addMember(name)
+  + removeMember(index)
+  + addTask(task)
+  + updateTask(index, task)
+  {abstract} + type() : ProjectType
+  {abstract} # memberLimitReached() : bool
+}
+class Task {
+  + title : string
+  + assignee : string
+  + status : TaskStatus
+}
+class IndividualProject {
+  + type() : ProjectType
+  # memberLimitReached() : bool
+}
+class TeamProject {
+  + type() : ProjectType
+  # memberLimitReached() : bool
+}
+App *-right- Project
+Project *-right- Task
+Project <|-- IndividualProject
+Project <|-- TeamProject
+@enduml
