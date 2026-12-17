@@ -23,6 +23,7 @@ var main_8cpp =
       [ "anonymous_namespace{main.cpp}::DeleteTask", "namespaceanonymous__namespace_02main_8cpp_03.html#ab54326771bbc2e11fe4f823a9d19dfafa8f963b8335e007649597232dae0bdffd", null ],
       [ "anonymous_namespace{main.cpp}::Save", "namespaceanonymous__namespace_02main_8cpp_03.html#ab54326771bbc2e11fe4f823a9d19dfafaedfd6f90a16cae524999256e2423ad09", null ]
     ] ],
+    [ "anonymous_namespace{main.cpp}::loadInitialProjects", "namespaceanonymous__namespace_02main_8cpp_03.html#af144c54d24ed925445e855369073adef", null ],
     [ "anonymous_namespace{main.cpp}::projectFile", "namespaceanonymous__namespace_02main_8cpp_03.html#a17dd9651a3b72f54a6929da5a5ac4d7d", null ],
     [ "anonymous_namespace{main.cpp}::showError", "namespaceanonymous__namespace_02main_8cpp_03.html#a27bba2983e0f48aaa0d7419836a44195", null ],
     [ "anonymous_namespace{main.cpp}::toUtf8", "namespaceanonymous__namespace_02main_8cpp_03.html#a41a635aee3f57e87836d258a28e88166", null ],

@@ -86,7 +86,7 @@ ProjectList loadInitialProjects(const std::filesystem::path& file) {
 class ProjectFileLock {
 public:
     /// @brief Lock the data file for this window.
-    explicit ProjectFileLock(std::filesystem::path file) {
+    ProjectFileLock(std::filesystem::path file) {
         file += L".lock";
         // One window can edit this project file at a time.
         handle_ = CreateFileW(file.c_str(), GENERIC_WRITE | DELETE, 0, nullptr, OPEN_ALWAYS,
@@ -114,7 +114,7 @@ private:
 class App {
 public:
     /// @brief Lock the data file and load the saved projects.
-    explicit App(std::filesystem::path file)
+    App(std::filesystem::path file)
         : file_(std::move(file)), fileLock_(file_), projects_(loadInitialProjects(file_)) {}
 
     /// @brief Open the main window and wait for Windows messages.

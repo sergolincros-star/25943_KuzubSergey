@@ -25,7 +25,7 @@ struct Task {
 /// @brief The base class for student projects.
 class Project {
 public:
-    explicit Project(const std::string& title);
+    Project(const std::string& title);
     /// @brief Let the correct project type be destroyed through a Project pointer.
     virtual ~Project() = default;
     /// @brief Return the type of this project.
